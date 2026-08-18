@@ -13,7 +13,7 @@ The purpose of this project is to demonstrate how to design and deploy a globall
 
 Amazon S3 provides durable and scalable object storage for the website's static assets. Amazon CloudFront acts as the global content delivery network (CDN), caching and delivering content to users with low latency while providing HTTPS encryption. Amazon Route 53 provides DNS resolution and domain management, allowing users to access the website through a custom domain.
 
-The resulting architecture is serverless and highly scalable, with no web servers to provision or maintain. The S3 origin is kept private, while CloudFront Origin Access Control (OAC) provides controlled access to the S3 bucket, preventing direct public access to the stored website assets.
+The resulting architecture is serverless and highly scalable, with no web servers to provision or maintain. CloudFront is configured to use the S3 bucket as its origin, while AWS Certificate Manager (ACM) provides the SSL/TLS certificate required for secure HTTPS communication.
 
 ## 2. Aim
 To design and deploy a secure, highly available, scalable, and cost-effective architecture for hosting a static website on AWS using Amazon S3, Amazon CloudFront, and Amazon Route 53, while applying AWS best practices for content delivery, DNS management, HTTPS encryption, and secure access to the S3 origin.
@@ -23,17 +23,18 @@ To design and deploy a secure, highly available, scalable, and cost-effective ar
 2. Configure Amazon CloudFront to distribute website content globally with low latency.
 3. Configure HTTPS using AWS Certificate Manager (ACM) and Amazon CloudFront.
 4. Register and configure a custom domain using Amazon Route 53 for DNS management and website access.
-5. Implement CloudFront Origin Access Control (OAC) to prevent direct public access to the S3 origin.
+5. Configure Amazon CloudFront with Amazon S3 as the website origin for content delivery.
 6. Test and validate the architecture for website accessibility, DNS resolution, HTTPS connectivity, and content delivery.
 7. Document the architecture, deployment process, security controls, testing procedures, and troubleshooting steps.
 
+
 ## 4. Architecture
 
-The architecture illustrates a secure, scalable, and globally distributed static website hosted on AWS. Users access the website through a custom domain managed by Amazon Route 53, which routes DNS queries to Amazon CloudFront. CloudFront delivers cached content from its global edge locations and retrieves uncached content from the private Amazon S3 bucket.
+The architecture illustrates a scalable and globally distributed static website hosted on AWS. Users access the website through a custom domain managed by Amazon Route 53, which resolves DNS queries to the Amazon CloudFront distribution. CloudFront delivers cached website content from its global edge locations and retrieves content from the Amazon S3 bucket when it is not available in the cache.
 
-AWS Certificate Manager (ACM) provides the SSL/TLS certificate used to secure HTTPS communication between users and CloudFront. CloudFront Origin Access Control (OAC) restricts direct public access to the S3 origin, ensuring that website content is accessed through CloudFront.
+AWS Certificate Manager (ACM) provides the SSL/TLS certificate used by CloudFront to secure HTTPS communication between users and the website.
 
-This serverless architecture provides secure, highly available, scalable, and low-latency content delivery without requiring the provisioning or management of web servers.
+This serverless architecture provides scalable, highly available, and low-latency content delivery without requiring the provisioning or management of web servers.
 
 ## 5. AWS Services Used
 The following AWS services are utilized in this project to provide a secure, scalable, highly available, and globally distributed static website hosting solution.
@@ -86,7 +87,7 @@ The domain follows this request path:
 
 **User → Domain → Route 53 → CloudFront → S3**
 
-**Namecheap** handles the registration of the domain, while **Route 53** handles DNS resolution. The Route 53 DNS record points the domain to the CloudFront distribution, which securely delivers the static website content from the private Amazon S3 origin.
+**Namecheap** handles the registration of the domain, while **Route 53** handles DNS resolution. The Route 53 DNS record points the domain to the CloudFront distribution, which securely delivers the static website content from the Amazon S3 origin.
 
 ## 7. Project Prerequisite
 
@@ -114,7 +115,6 @@ A basic understanding of the following AWS services and concepts is recommended:
 
   - Amazon S3 and bucket policies
   - Amazon CloudFront and distributions
-  - CloudFront Origin Access Control (OAC)
   - Amazon Route 53 and DNS
   - AWS Certificate Manager (ACM)
   - IAM permissions and policies
@@ -339,34 +339,166 @@ AWS WAF is an optional security service that integrates with Amazon CloudFront t
 15. Proceed to click **save changes**.
 16. Wait for the **CloudFront distribution** to finish deploying, and once complete the **Last modified field** will display the current date and time.
 
+#### 8.5.4. Add the Custom Domain to CloudFront
 
-#### 12. Configure the S3 Origin
+1. Open the **Amazon CloudFront** console.
+2. In the **left navigation pane**, click **Distributions**.
+3. Select the **CloudFront distribution** created for the **S3 website**. For example: `elormstatic`
+4. Open the distribution's **General settings**.
+5. Click **Edit**.
+6. Under **Alternate domain names (CNAMEs)**, add the **custom domain**. For example: `www.elormstatic.site`
+7. Under **Custom SSL certificate**, select the **ACM certificate** created and validated in the US East (N. Virginia) – `us-east-1` Region.
+8. Under **Default root object**, enter:
+`index.html`
+9. Click **Save changes**.
+10. Wait for CloudFront to finish deploying the configuration changes.
+11. Once the **configuration update** has been successfully deployed, the **Last modified field** will display the **timestamp** indicating when the CloudFront distribution was last updated.
+12. After deployment is complete, the **custom domain** can be used to access the website through CloudFront.
+13. Copy the **CloudFront Distribution Domain Name** and enter it in a web browser. Verify that the website loads successfully and that the connection is established over HTTPS.
+14. Successful HTTPS access confirms that the **SSL/TLS certificate** issued by **AWS**.
 
-#### 13. Configure Origin Access Control (OAC)
+### 8.6. Phase 6: Connect Route 53 to CloudFront
 
-#### 14. Configure HTTPS and the Default Root Object
+The Route 53 DNS record must point the custom domain to the CloudFront distribution instead of the S3 website endpoint.
 
-#### 15. Add the Custom Domain to CloudFront
+1. Open the **Amazon Route 53** console.
+2. Click **Hosted zones**.
+3. Select the **hosted zone** for your domain.
+4. Locate the **A record** created for the website.
+5. Select the record and click **Edit record**.
+6. Under **Route traffic to**, enable **Alias**.
+7. Select **Alias to CloudFront distribution**.
+8. Select the **CloudFront distribution** created for the website.
+9. Click **Save**.
 
-### Phase 6: Connect Route 53 to CloudFront
+### 8.7. Phase 7: Test and Validate
 
-#### 16. Create an Alias Record
+#### 8.7.1. Test the Website
 
-### Phase 7: Test and Validate
+After updating the Route 53 record, test the website using the custom domain.
 
-#### 17. Test the Website
+1. Open a web browser.
+2. Enter your custom domain, for example: `https://www.elormstatic.site`
+3. Verify that 
+   - The website loads successfully.
+   - The correct index.html page is displayed.
+   - CSS styles load correctly.
+   - JavaScript functions correctly.
+   - Images and other assets load correctly.
 
-#### 18. Verify HTTPS
+#### 8.7.2. Verify HTTP COnnection
 
-#### 19. Verify CloudFront Delivery
+1. Confirm that the website is accessible using: `https://elormstatic.site`
 
-#### 20. Verify S3 Direct Access Is Blocked
+2. Verify that:
+
+  - The browser displays the **HTTPS padlock**.
+  - The **certificate** is **valid**.
+  - The **certificate** matches the **configured** **domain**.
+  - **HTTP** **requests** are redirected to **HTTPS** if **HTTP-to-HTTPS redirection** was enabled.
+
+> [!NOTE]
+> If the website does not load immediately after changing the DNS record, allow time for the DNS changes to propagate.
+>
+> DNS propagation time can vary depending on DNS caching and TTL settings. Avoid stating a fixed propagation period; changes may become visible at different times depending on the resolver being used.
+
+The successful test confirms that the custom domain is resolving through Route 53 to CloudFront and that CloudFront is delivering the static website content from the S3 origin using HTTPS.
+
+## 9. Troubleshooting
+
+During the deployment and configuration of the static website, several issues may occur across S3, CloudFront, Route 53, and AWS Certificate Manager. The following troubleshooting procedures can be used to identify and resolve common deployment issues.
+
+### 9.1. Website Not Loading
+
+If the website does not load through the custom domain:
+
+* Verify that the **Route 53 DNS record** points to the correct CloudFront distribution.
+* Confirm that the CloudFront distribution status is **Enabled** and has completed deployment.
+* Verify that the custom domain is correctly configured under **Alternate domain names (CNAMEs)** in CloudFront.
+* Confirm that the ACM certificate is associated with the CloudFront distribution and covers the requested domain.
+* Verify that the S3 bucket contains the required website files, including `index.html`.
+
+### 9.2. HTTPS Certificate Issues
+
+If HTTPS is not working correctly:
+
+* Confirm that the ACM certificate status is **Issued**.
+* Verify that the certificate was requested in the **US East (N. Virginia) – `us-east-1`** Region, as required for CloudFront.
+* Confirm that the certificate includes the domain being used.
+* Verify that the certificate is correctly associated with the CloudFront distribution.
+* Confirm that the CloudFront viewer protocol policy is configured to support HTTPS.
+
+### 9.3. DNS Resolution Issues
+
+If the custom domain does not resolve:
+
+* Verify that the domain's nameservers at the domain registrar match the nameservers provided by the Route 53 hosted zone.
+* Confirm that the Route 53 hosted zone is a **Public Hosted Zone**.
+* Verify that the required DNS record exists and points to the correct CloudFront distribution.
+* Allow sufficient time for DNS changes to propagate.
+
+### 9.4. CloudFront Not Serving Updated Content
+
+If changes made to the website do not appear immediately:
+
+* Verify that the updated files were successfully uploaded to S3.
+* Check whether the requested content is being served from the CloudFront cache.
+* Create a **CloudFront invalidation** for the affected objects when necessary.
+* Confirm that the updated content is available from the S3 origin.
+
+### 9.5. S3 Access or Permission Errors
+
+If CloudFront returns an access-denied or similar error:
+
+* Verify that the required website objects exist in the S3 bucket.
+* Check the S3 bucket policy and permissions.
+* Confirm that the CloudFront origin is configured correctly.
+* Verify that the CloudFront distribution is pointing to the intended S3 bucket.
+
+---
+
+## 10. Lessons Learned
+
+This project provided practical experience in designing and deploying a serverless static website architecture using AWS managed services.
+
+### 10.1. Understanding AWS Service Integration
+
+The project demonstrated how **Amazon S3, CloudFront, Route 53, and AWS Certificate Manager** can work together to deliver a static website through a custom domain.
+
+### 10.2. DNS and Domain Management
+
+Configuring Route 53 and connecting it to a domain registered with a third-party registrar provided practical experience with **DNS records, hosted zones, and nameserver delegation**.
+
+### 10.3. HTTPS Configuration
+
+The project provided hands-on experience with **AWS Certificate Manager**, SSL/TLS certificates, DNS validation, and configuring HTTPS through CloudFront.
+
+### 10.4. Content Delivery and Caching
+
+Configuring CloudFront demonstrated how a CDN can distribute and cache static content at edge locations, improving website performance and reducing latency for users.
+
+### 10.5. Importance of Correct Configuration
+
+The project highlighted how configuration errors across services such as Route 53, CloudFront, ACM, and S3 can prevent a website from functioning correctly. Systematic testing and verification are therefore essential during deployment.
+
+### 10.6. Security Considerations
+The project reinforced the importance of securing AWS resources, using HTTPS for encrypted communication, and applying appropriate IAM permissions.
+
+### 10.7. Serverless Architecture
+
+The project demonstrated that a static website can be deployed without provisioning or managing traditional web servers, reducing operational overhead while providing scalability and reliable content delivery.
 
 
-## Troubleshooting
+## 11. Conclusion
 
+This project successfully demonstrated the deployment of a scalable and globally distributed static website using **Amazon** **S3**, **CloudFront**, **Route** **53**, and **AWS** **Certificate** **Manager** (**ACM**). It provided practical experience in cloud **architecture**, **DNS** **management**, **HTTPS** **configuration**, **content** **delivery**, and AWS service integration while minimizing server management overhead.
 
-## Lessons Leanrt
+## 12. References
 
-## Conlcusion
+Amazon Web Services. (n.d.). Tutorial: Configuring a static website on Amazon S3. AWS Documentation. https://docs.aws.amazon.com/AmazonS3/latest/userguide/HostingWebsiteOnS3Setup.html
 
+Asiedu, A. A. (2024). Hosting a static website on Amazon S3. Medium. https://medium.com/@amoaba.asiedu/hosting-a-static-website-on-amazon-s3-b7c39524bc60
+
+Obeng, G. (n.d.). How to deploy a smart static website with AWS using S3, Route 53, CloudFront, AWS WAF and ACM. Medium. https://medium.com/@obenggideon258/how-to-deploy-a-smart-static-website-with-aws-using-s3-route-53-cloudfront-aws-waf-and-acm-b8442d28ae82
+
+NextWork. (2026). Host a website on Amazon S3. https://nextwork.ai/projects/aws-host-a-website-on-s3
