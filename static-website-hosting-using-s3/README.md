@@ -30,6 +30,9 @@ To design and deploy a secure, highly available, scalable, and cost-effective ar
 
 ## 4. Architecture
 
+
+![Architecture Diagram](./screenshots/architecture.jpg)
+
 The architecture illustrates a scalable and globally distributed static website hosted on AWS. Users access the website through a custom domain managed by Amazon Route 53, which resolves DNS queries to the Amazon CloudFront distribution. CloudFront delivers cached website content from its global edge locations and retrieves content from the Amazon S3 bucket when it is not available in the cache.
 
 AWS Certificate Manager (ACM) provides the SSL/TLS certificate used by CloudFront to secure HTTPS communication between users and the website.
@@ -159,9 +162,8 @@ An active AWS account is required to create and manage the resources used in thi
 2. Click **Create Account**.
 3. Follow the on-screen instructions to provide the required information, verify your identity, and configure billing.
 
-<Insert picture>
 
-Security recommendation: Avoid using the AWS root user for routine resource management. Use an appropriately permissioned IAM identity and follow the principle of least privilege.
+Security recommendation: Avoid using the AWS root user for routine resource management. Use an appropriately permissioned IAM identity and follow the principle of least privilege. For this project, an IAM user account with the appropriate permissions should be created and used, instead of relying on the AWS root account.
 
 #### 8.1.2. Prepare the Static Website Files
 
@@ -275,6 +277,23 @@ The **Route 53** hosted zone must be connected to the domain registered with Nam
 
 DNS propagation may take some time after changing the authoritative name servers.
 
+#### 8.3.4. Create a Record to Point to the S3 Bucket
+
+1. Go to **Amazon Route 53**, select **Hosted zones**, and open the hosted zone created earlier. In this example, the hosted zone is `elormstatic.com`.
+2. Click **Create record**.
+3. Leave the **Record name** blank if you want the root domain (`elormstatic.com`) to point to the S3 website.
+4. Under **Record type**, select **A – IPv4 address**.
+5. Enable **Alias**.
+6. Under **Route traffic to**, select **Alias to S3 website endpoint**.
+7. Under **Choose Region**, select the AWS Region where the S3 bucket is hosted. In this example, the bucket is located in **US East (N. Virginia)**.
+8. Select **Simple routing** as the **Routing policy**.
+9. Enable **Evaluate target health** if available.
+10. Click **Create records** to save the configuration.
+11. Open a web browser and enter the domain name. In this example, use `elormstatic.site`.
+12. Route 53 will resolve the domain name to the configured S3 website endpoint, allowing the static website to load through the custom domain.
+
+  > **Note:** At this stage, the website is only accessible over **HTTP**, so the browser may display a **Not Secure** warning. HTTPS will be configured in the next stage using **AWS Certificate Manager (ACM)** and **Amazon CloudFront**.
+
 ### 8.4. Phase 4: Configure HTTPS
 
 #### 8.4.1. Request an SSL/TLS Certificate Using AWS Certificate Manager (ACM)
@@ -386,7 +405,7 @@ After updating the Route 53 record, test the website using the custom domain.
    - JavaScript functions correctly.
    - Images and other assets load correctly.
 
-#### 8.7.2. Verify HTTP COnnection
+#### 8.7.2. Verify HTTP Connection
 
 1. Confirm that the website is accessible using: `https://elormstatic.site`
 
@@ -499,6 +518,6 @@ Amazon Web Services. (n.d.). Tutorial: Configuring a static website on Amazon S3
 
 Asiedu, A. A. (2024). Hosting a static website on Amazon S3. Medium. https://medium.com/@amoaba.asiedu/hosting-a-static-website-on-amazon-s3-b7c39524bc60
 
-Obeng, G. (n.d.). How to deploy a smart static website with AWS using S3, Route 53, CloudFront, AWS WAF and ACM. Medium. https://medium.com/@obenggideon258/how-to-deploy-a-smart-static-website-with-aws-using-s3-route-53-cloudfront-aws-waf-and-acm-b8442d28ae82
-
 NextWork. (2026). Host a website on Amazon S3. https://nextwork.ai/projects/aws-host-a-website-on-s3
+
+Obeng, G. (2025). How to deploy a smart static website with AWS using S3, Route 53, CloudFront, AWS WAF and ACM. Medium. https://medium.com/@obenggideon258/how-to-deploy-a-smart-static-website-with-aws-using-s3-route-53-cloudfront-aws-waf-and-acm-b8442d28ae82
