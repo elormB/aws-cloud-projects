@@ -163,7 +163,9 @@ An active AWS account is required to create and manage the resources used in thi
 3. Follow the on-screen instructions to provide the required information, verify your identity, and configure billing.
 
 
-Security recommendation: Avoid using the AWS root user for routine resource management. Use an appropriately permissioned IAM identity and follow the principle of least privilege. For this project, an IAM user account with the appropriate permissions should be created and used, instead of relying on the AWS root account.
+![Account setup](./screenshots/1.jpg)
+
+  > **Security recommendation**: Avoid using the AWS root user for routine resource management. Use an appropriately permissioned IAM identity and follow the principle of least privilege. For this project, an IAM user account with the appropriate permissions should be created and used, instead of relying on the AWS root account.
 
 #### 8.1.2. Prepare the Static Website Files
 
@@ -186,28 +188,41 @@ The S3 bucket will store the static website files and serve as the origin for th
 
 1. Sign in to the [AWS Management Console](https://console.aws.amazon.com/console/home?nc2=h_si&src=header-signin).
 2. Search for **S3** and select **Amazon S3**.
+
+    ![s3](./screenshots/2.jpg)
+
 3. Click **Create bucket**.
 4. Select the AWS Region where the bucket will be hosted.
+
+![s3Create](./screenshots/3.jpg)
    
    In this project, the bucket is located in **US East (N. Virginia) – `us-east-1`**.
-5. Enter a globally unique bucket name.
+
+5. Enter a globally unique bucket name. In this project, the bucket name is based on the project domain, for example: `elormstatic.site`
+
+![s3ObjectOwnership](./screenshots/5.jpg)
    
-   In this project, the bucket name is based on the project domain, for example: `elormstatic.site`
-   
-  6. Under **Object Ownership**, leave the recommended settings.
-  7. Uncheck the option **Block all public access** for this bucket, and confirm your acknowledgement of this action.
-  8. **Confirm** that you understand that public access is being blocked.
-  9. Leave the remaining settings at their default values
-  10. Click **Create bucket**.
+6. Under **Object Ownership**, leave the recommended settings.
+7. Uncheck the option **Block all public access** for this bucket, and confirm your acknowledgement of this action.
+8. **Confirm** that you understand that public access is being blocked.
+
+![s3BlockPublicAccess](./screenshots/7.jpg)
+
+9. Leave the remaining settings at their default values
+10.  Click **Create bucket**.
 
 #### 8.2.2 Upload the Website Files
 1. Open the newly created **S3 bucket**.
 2. Click **Upload**.
+  ![s3Upload](./screenshots/8.jpg)
 3. Select **Add files** or **Add folder**, depending on the structure of the website.
 4. Select the website files from the local computer.
 5. Ensure that **`index.html`** and all required **CSS**, **JavaScript**, image, and asset files are included.
 6. Click **Upload**.
 7. Verify that the website files appear in the bucket.
+   ![s3ObjectsUploaaded](./screenshots/12.jpg)
+
+   ![s3ObjectsUploaaded](./screenshots/13.jpg)
 
 #### 8.2.3. Configure S3 Bucket Policy
 1. Go to the **Permissions tab**. 
@@ -228,15 +243,23 @@ The S3 bucket will store the static website files and serve as the origin for th
    ]
     } 
 4. Replace **"your-bucket-name”** with **your actual S3 bucket name**.
+   
+    ![bucketPolicy](./screenshots/13a.jpg)
+
 5. Click **Save changes** at the bottom of the page to apply the bucket policy.
 
 #### 8.2.4. Enable Static Website Hosting on the S3 bucket
 1. Navigate to the **Properties tab**, scroll to the bottom, and click **Edit** under **Static website hosting**.
+
+    ![s3Web](./screenshots/9.jpg)
+
 2. Click **Enable** for **static website hosting**.
 3. Click **Host a static website** for **Hosting type**.
 4. Enter the **name of the index file** for your project, such as `index.html`. 
 5. If you have an **error file**, specify its name under the **Error document** option.
 6. Click **Save changes** at the bottom‑right corner to apply the configuration.
+     ![s3Static](./screenshots/10.jpg)
+
 #### 8.2.5. Testing the S3 Bucket for Reachability
 1. Navigate to the **Properties tab**
 2. Scroll to the bottom of the page, and under **Static website hosting**, and click the provided link to verify that your site is accessible via the **S3 website endpoint URL**.
@@ -256,24 +279,41 @@ Amazon Route 53 will manage the DNS records for the custom domain.
 
 1. Search for **Route 53** in the **AWS Management Console**.
 2. Select **Route 53**.
+
+     ![Route53Search](./screenshots/14.jpg)
+
 3. In the left navigation pane, select **Hosted zones**.
 4. Click **Create hosted zone**.
+   
+     ![route53Create](./screenshots/15.jpg)
+
 5. Under **Domain name**, enter the **registered domain** for example: `elormstatic.site`
 6. Select **Public hosted zone**
 7. Click **Create hosted zone**.
+
+     ![Route53HostedZone](./screenshots/17.jpg)
+
 8. After the **hosted zone** is created, **Route 53** provides a set of authoritative name servers (about four name servers should be listed).
+
+     ![Route53Hosted](./screenshots/18.jpg)
 
 #### 8.3.3. Update Name Servers at Namecheap
 The **Route 53** hosted zone must be connected to the domain registered with Namecheap or any domain provider.
-1. Open the **Route 53** hosted zone for the domain.
+1. Open the **Route 53** hosted zone created for the domain.
 2. Locate the **NS (Name Server) record**.
 3. Copy the four **Route 53 name server addresses**.
+
+    ![Route53NScopy](./screenshots/18.jpg)
+
 4. Sign in to **Namecheap**.
 5. Open the **domain management** page.
 6. Locate the **Nameservers** section.
 7. Select **Custom DNS**.
 8. Enter the four Route 53 name servers provided by AWS.
-9. Save the changes.
+
+    ![NamecheapNS](./screenshots/19.jpg)
+
+9.  Save the changes.
 
 DNS propagation may take some time after changing the authoritative name servers.
 
@@ -289,10 +329,15 @@ DNS propagation may take some time after changing the authoritative name servers
 8. Select **Simple routing** as the **Routing policy**.
 9. Enable **Evaluate target health** if available.
 10. Click **Create records** to save the configuration.
+
+    ![ARecordForS3](./screenshots/19a.jpg)
+
 11. Open a web browser and enter the domain name. In this example, use `elormstatic.site`.
 12. Route 53 will resolve the domain name to the configured S3 website endpoint, allowing the static website to load through the custom domain.
 
   > **Note:** At this stage, the website is only accessible over **HTTP**, so the browser may display a **Not Secure** warning. HTTPS will be configured in the next stage using **AWS Certificate Manager (ACM)** and **Amazon CloudFront**.
+
+   ![s3webHTTP](./screenshots/19b.jpg)
 
 ### 8.4. Phase 4: Configure HTTPS
 
@@ -305,21 +350,45 @@ To enable a secure HTTPS connection, you will need to integrate your site with A
 
 1. Search for **Certificate Manager** in the **AWS Management Console**.
 2. Open **AWS Certificate Manager** (ACM).
+
+    ![ACMSearch](./screenshots/20.jpg)
+
 3. Ensure the Region is US East (N. Virginia) – `us-east-1`, as CloudFront requires certificates from this region. This step is critical because CloudFront only accepts SSL/TLS certificates issued in `us‑east‑1`, even if your S3 bucket is in another region.
-4. Click **Request**.
+
+    ![ACMRegion](./screenshots/21.jpg)
+
+4. Click **Request a certificate**.
+
+    ![CreateCertificate](./screenshots/22.jpg)
+
 5. Select **Request a public certificate**.
 6. Click **Next**.
+
+    ![PublicCertificate](./screenshots/23.jpg)
+
 7. Enter the **domain name**, for example: `www.elormstatic.site`  in the **fully qualified domain name** section.
 8. Select **DNS validation**.
-9. Leave the remaining settings as default, and click **Request**.
+9.  Leave the remaining settings as default, and click **Request**.
+
+    ![ACMConfig](./screenshots/24.jpg)
 
 #### 8.4.2. Validate the Certificate
 
 The **certificate** initially appears with a **Pending validation** status until it is validated through **DNS**.
 
 1. To proceed, click the **View certificate** button.
+
+    ![ACMPending](./screenshots/25.jpg)
+
 2. Select your domain and then click **Create records**.
+
+    ![ACMDomainCreate](./screenshots/26.jpg)
+
 3. You will notice a new **CNAME** record generated by **Certificate Manager** among the listings.
+
+    ![ACM](./screenshots/27.jpg)
+
+    ![ACM](./screenshots/28.jpg)
 
 ACM uses the DNS validation record to verify ownership of the domain before issuing the certificate.
 
@@ -335,13 +404,28 @@ Amazon CloudFront will provide global content delivery, caching, HTTPS, and the 
 
 1. Search for **CloudFront** in the **AWS Management Console**.
 2. Open **Amazon CloudFront**.
+
+    ![CloudFront1](./screenshots/29.jpg)
+
+
 3. Click **Create distribution**. Choose a **free plan** for the purpose of this project.
+
+    ![CloudFront1](./screenshots/30.jpg)
+
+
 4. Click **next**.
 5. Enter a **descriptive distribution name**.
 6. Under **Distribution type** select **Single website or app**.
 7. Click **next**.
+
+    ![CloudFront1](./screenshots/31.jpg)
+
+
 8. Under **Origin type**, select **Amazon S3**.
-9. Under **Origin**, select your **S3 bucket website endpoint**. Ensure Origin type is set to S3 website endpoint (not bucket domain name).
+9.  Under **Origin**, select your **S3 bucket website endpoint**. Ensure Origin type is set to S3 website endpoint (not bucket domain name).
+
+    ![CloudFront1](./screenshots/32.jpg)
+
 
 #### 8.5.2. Configure Default Behavior
 
@@ -350,13 +434,23 @@ Amazon CloudFront will provide global content delivery, caching, HTTPS, and the 
 12. You can equally choose **Use recommended cache setting tailored to serving S3 content under Cache setting**.
 13. Click **next**.
 
+    ![CloudFront1](./screenshots/33.jpg)
+
+
 #### 8.5.3. Enable Web Application Firewall
 
 AWS WAF is an optional security service that integrates with Amazon CloudFront to protect web applications from common threats such as SQL injection and cross-site scripting (XSS). It uses customizable and AWS Managed Rules to inspect, allow, block, or count incoming HTTP/HTTPS requests, providing an additional layer of security at the edge before traffic reaches the private S3 origin.
 
 14. Under **Edit Security**, check **Use monitor mode for web application firewall**.
+
+    ![CloudFront1](./screenshots/34.jpg)
+
+
 15. Proceed to click **save changes**.
 16. Wait for the **CloudFront distribution** to finish deploying, and once complete the **Last modified field** will display the current date and time.
+
+    ![CloudFront1](./screenshots/35.jpg)
+
 
 #### 8.5.4. Add the Custom Domain to CloudFront
 
@@ -369,12 +463,21 @@ AWS WAF is an optional security service that integrates with Amazon CloudFront t
 7. Under **Custom SSL certificate**, select the **ACM certificate** created and validated in the US East (N. Virginia) – `us-east-1` Region.
 8. Under **Default root object**, enter:
 `index.html`
+
+    ![CloudFront1](./screenshots/36.jpg)
+
+
 9. Click **Save changes**.
 10. Wait for CloudFront to finish deploying the configuration changes.
 11. Once the **configuration update** has been successfully deployed, the **Last modified field** will display the **timestamp** indicating when the CloudFront distribution was last updated.
 12. After deployment is complete, the **custom domain** can be used to access the website through CloudFront.
 13. Copy the **CloudFront Distribution Domain Name** and enter it in a web browser. Verify that the website loads successfully and that the connection is established over HTTPS.
+
+     ![CloudFront1](./screenshots/37.jpg)
+
 14. Successful HTTPS access confirms that the **SSL/TLS certificate** issued by **AWS**.
+
+ ![CloudFront1](./screenshots/httpsaccesscloudfront.jpg)
 
 ### 8.6. Phase 6: Connect Route 53 to CloudFront
 
@@ -389,6 +492,8 @@ The Route 53 DNS record must point the custom domain to the CloudFront distribut
 7. Select **Alias to CloudFront distribution**.
 8. Select the **CloudFront distribution** created for the website.
 9. Click **Save**.
+
+     ![CloudFront1](./screenshots/39.jpg)
 
 ### 8.7. Phase 7: Test and Validate
 
@@ -422,6 +527,8 @@ After updating the Route 53 record, test the website using the custom domain.
 > DNS propagation time can vary depending on DNS caching and TTL settings. Avoid stating a fixed propagation period; changes may become visible at different times depending on the resolver being used.
 
 The successful test confirms that the custom domain is resolving through Route 53 to CloudFront and that CloudFront is delivering the static website content from the S3 origin using HTTPS.
+
+  ![CloudFront1](./screenshots/httpsdomainaccess.jpg)
 
 ## 9. Troubleshooting
 
@@ -515,6 +622,8 @@ This project successfully demonstrated the deployment of a scalable and globally
 ## 12. References
 
 Amazon Web Services. (n.d.). Tutorial: Configuring a static website on Amazon S3. AWS Documentation. https://docs.aws.amazon.com/AmazonS3/latest/userguide/HostingWebsiteOnS3Setup.html
+
+Amazon Web Services. (n.d.). Use Amazon S3 website hosting to host without a single web server. AWS Whitepapers. https://docs.aws.amazon.com/whitepapers/latest/build-static-websites-aws/use-amazon-s3-website-hosting-to-host-without-a-single-web-server.html
 
 Asiedu, A. A. (2024). Hosting a static website on Amazon S3. Medium. https://medium.com/@amoaba.asiedu/hosting-a-static-website-on-amazon-s3-b7c39524bc60
 
