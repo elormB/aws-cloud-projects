@@ -39,6 +39,21 @@ AWS Certificate Manager (ACM) provides the SSL/TLS certificate used by CloudFron
 
 This serverless architecture provides scalable, highly available, and low-latency content delivery without requiring the provisioning or management of web servers.
 
+## Table of Contents
+
+ 1. [Overview](#1-overview)
+ 2. [Aim](#2-aim)
+ 3. [Objectives](#3-objectives)
+ 4. [Architecture](#4-architecture)
+ 5. [AWS Services Used](#5-aws-services-used)
+ 6. [Domain Configuraton](#6-domain-configuration)
+ 7. [Project Prerequisite](#7-project-prerequisite)
+ 8. [Setup and Deployment](#8-setup-and-deployment)
+ 9. [Troubleshooting](#9-troubleshooting)
+ 10. [Lessons Learnt](#10-lessons-learned)
+ 11. [Conclusion](#11-conclusion)
+ 12. [References](#12-references)
+
 ## 5. AWS Services Used
 The following AWS services are utilized in this project to provide a secure, scalable, highly available, and globally distributed static website hosting solution.
 
@@ -146,11 +161,11 @@ Note: If you're using a personal AWS account, you may initially use the root acc
 
 
 ## 8. Setup and Deployment
-This section describes the step-by-step process used to deploy the static website using Amazon S3, Amazon CloudFront, Amazon Route 53, AWS Certificate Manager (ACM), and CloudFront Origin Access Control (OAC).
+This section describes the step-by-step process used to deploy the static website using Amazon S3, Amazon CloudFront, Amazon Route 53, and AWS Certificate Manager (ACM)
 
 The implementation follows the architecture:
 
-**User → Route 53 → CloudFront → Private S3**
+**User → Route 53 → CloudFront → Amazon S3 bucket**
 
 ### 8.1. Phase 1: Prepare the AWS Environment
 ---
@@ -198,11 +213,11 @@ The S3 bucket will store the static website files and serve as the origin for th
    
    In this project, the bucket is located in **US East (N. Virginia) – `us-east-1`**.
 
-5. Enter a globally unique bucket name. In this project, the bucket name is based on the project domain, for example: `elormstatic.site`
-
-![s3ObjectOwnership](./screenshots/5.jpg)
-   
+5. Enter a globally unique bucket name. In this project, the bucket name is based on the project domain, for example: `elormstatic.site`   
 6. Under **Object Ownership**, leave the recommended settings.
+    
+    ![s3ObjectOwnership](./screenshots/5.jpg)
+
 7. Uncheck the option **Block all public access** for this bucket, and confirm your acknowledgement of this action.
 8. **Confirm** that you understand that public access is being blocked.
 
